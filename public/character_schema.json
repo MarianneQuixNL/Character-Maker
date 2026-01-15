@@ -1,0 +1,1746 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Comprehensive Person Profile",
+  "description": "A complete data model for a character or person, including biometric, sociological, psychological, and anatomical data.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier."
+    },
+    "meta": {
+      "type": "object",
+      "description": "Metadata regarding the profile record.",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "Schema version.",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of record creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the last modification."
+        }
+      }
+    },
+    "name": {
+      "type": "object",
+      "description": "Personal identification names.",
+      "additionalProperties": false,
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "description": "Name prefix (e.g., Mr., Mrs.)."
+        },
+        "givenName": {
+          "type": "string",
+          "description": "The individual's given name."
+        },
+        "middleName": {
+          "type": "string",
+          "description": "Secondary given name."
+        },
+        "familyName": {
+          "type": "string",
+          "description": "The individual's family name or surname."
+        },
+        "suffix": {
+          "type": "string",
+          "description": "Name suffix (e.g., Jr., III)."
+        },
+        "nicknames": {
+          "type": "array",
+          "description": "List of aliases or pet names.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "titles": {
+          "type": "array",
+          "description": "Honorifics or professional titles.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "givenName",
+        "familyName"
+      ]
+    },
+    "contact": {
+      "type": "object",
+      "description": "Methods of contacting the individual.",
+      "additionalProperties": false,
+      "properties": {
+        "phoneNumbers": {
+          "type": "array",
+          "description": "List of telephone contact numbers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The phone number string."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Mobile",
+                  "Work",
+                  "Personal",
+                  "Home",
+                  "Fax",
+                  "Other"
+                ],
+                "description": "Type of phone number."
+              },
+              "isPrimary": {
+                "type": "boolean",
+                "description": "Indicates if this is the primary contact number."
+              }
+            },
+            "required": [
+              "value",
+              "type"
+            ]
+          }
+        },
+        "emails": {
+          "type": "array",
+          "description": "List of email addresses.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string",
+                "format": "email",
+                "description": "The email address."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Personal",
+                  "Work",
+                  "Other"
+                ],
+                "description": "Type of email."
+              },
+              "isPrimary": {
+                "type": "boolean",
+                "description": "Indicates if this is the primary email."
+              }
+            },
+            "required": [
+              "value",
+              "type"
+            ]
+          }
+        },
+        "websites": {
+          "type": "array",
+          "description": "List of websites, portfolios, or external links.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The URL of the website."
+              },
+              "label": {
+                "type": "string",
+                "description": "A label for the link (e.g., Portfolio, Company Blog)."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Personal",
+                  "Work",
+                  "Portfolio",
+                  "Blog",
+                  "Company",
+                  "Other"
+                ],
+                "description": "The category of the website."
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        "socialMedia": {
+          "type": "array",
+          "description": "Social media profiles.",
+          "items": {
+            "$ref": "#/$defs/socialMediaEntry"
+          }
+        }
+      }
+    },
+    "birth": {
+      "type": "object",
+      "description": "Details regarding the individual's birth and identity.",
+      "additionalProperties": false,
+      "properties": {
+        "birthDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of birth."
+        },
+        "birthTime": {
+          "type": "string",
+          "format": "time",
+          "description": "Time of birth (if known)."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where birth occurred."
+        },
+        "country": {
+          "$ref": "#/$defs/countryCode"
+        },
+        "assignedSexAtBirth": {
+          "type": "string",
+          "description": "Biological sex assigned at birth.",
+          "enum": [
+            "Male",
+            "Female",
+            "Intersex"
+          ]
+        },
+        "genderIdentity": {
+          "type": "string",
+          "description": "Internal sense of gender (e.g., Non-Binary, Two-Spirit, Transgender Male)."
+        },
+        "pronouns": {
+          "type": "array",
+          "description": "Preferred pronouns (e.g., he/him, they/them).",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ethnicity": {
+          "type": "string",
+          "description": "Ethnic background."
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "description": "Current living situation.",
+      "additionalProperties": false,
+      "properties": {
+        "residence": {
+          "type": "string",
+          "description": "Name of residence or building."
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "homeType": {
+          "type": "string",
+          "description": "Type of dwelling (e.g., Apartment, House)."
+        }
+      }
+    },
+    "intelligence": {
+      "type": "object",
+      "description": "Cognitive and educational background.",
+      "additionalProperties": false,
+      "properties": {
+        "iq": {
+          "type": "integer",
+          "description": "Intelligence Quotient score.",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "educationLevel": {
+          "type": "string",
+          "description": "Highest level of education completed.",
+          "enum": [
+            "None",
+            "Primary Education",
+            "Secondary Education",
+            "High School Diploma",
+            "Vocational Training",
+            "Associate Degree",
+            "Bachelor's Degree",
+            "Master's Degree",
+            "Doctorate",
+            "Post-Doctoral",
+            "Self-Taught"
+          ]
+        },
+        "schools": {
+          "type": "array",
+          "description": "Institutions attended.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "degrees": {
+          "type": "array",
+          "description": "Certifications or degrees earned.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "languages": {
+          "type": "array",
+          "description": "Languages spoken or understood (ISO 639-1 or IETF language tag).",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)?$"
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "description": "Map of skill names to proficiency details (e.g., 'Archery': { ... }).",
+      "additionalProperties": {
+        "$ref": "#/$defs/skillEntry"
+      }
+    },
+    "health": {
+      "type": "object",
+      "description": "Medical history and status.",
+      "additionalProperties": false,
+      "properties": {
+        "bloodType": {
+          "type": "string",
+          "description": "Blood group.",
+          "enum": [
+            "A+",
+            "A-",
+            "B+",
+            "B-",
+            "AB+",
+            "AB-",
+            "O+",
+            "O-",
+            "Rh-null",
+            "Unknown"
+          ]
+        },
+        "allergies": {
+          "type": "array",
+          "description": "Known allergic reactions.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "medicalConditions": {
+          "type": "array",
+          "description": "Chronic or acute physical conditions.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "mentalHealth": {
+          "type": "array",
+          "description": "Psychological conditions.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "medications": {
+          "type": "array",
+          "description": "Currently prescribed drugs.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disabilities": {
+          "type": "array",
+          "description": "Physical or sensory impairments.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "description": "General aesthetic and grooming.",
+      "additionalProperties": false,
+      "properties": {
+        "hair": {
+          "type": "object",
+          "description": "Head hair details.",
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "type": "string",
+              "description": "Cut or styling method."
+            },
+            "color": {
+              "type": "string",
+              "description": "Hair color."
+            },
+            "length": {
+              "type": "string",
+              "description": "Hair length."
+            },
+            "texture": {
+              "type": "string",
+              "description": "Hair texture (e.g., curly, straight)."
+            },
+            "details": {
+              "type": "string",
+              "description": "Specific notes on hair."
+            }
+          }
+        },
+        "facialHair": {
+          "type": "object",
+          "description": "Beard or mustache details.",
+          "additionalProperties": false,
+          "properties": {
+            "beardStyle": {
+              "type": "string",
+              "description": "Style of beard."
+            },
+            "mustacheStyle": {
+              "type": "string",
+              "description": "Style of mustache."
+            },
+            "color": {
+              "type": "string",
+              "description": "Color of facial hair."
+            },
+            "length": {
+              "type": "string",
+              "description": "Length of facial hair."
+            }
+          }
+        },
+        "skin": {
+          "type": "object",
+          "description": "Skin characteristics.",
+          "additionalProperties": false,
+          "properties": {
+            "tone": {
+              "type": "string",
+              "description": "Skin color tone."
+            },
+            "complexion": {
+              "type": "string",
+              "description": "Quality of skin appearance."
+            },
+            "texture": {
+              "type": "string",
+              "description": "Tactile feel of skin."
+            }
+          }
+        },
+        "makeup": {
+          "type": "string",
+          "description": "Typical makeup style."
+        },
+        "scent": {
+          "type": "string",
+          "description": "Characteristic smell or perfume."
+        }
+      }
+    },
+    "physicalMeasurements": {
+      "type": "object",
+      "description": "Biological dimensions and physical measurements.",
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "type": "integer",
+          "description": "Height in centimeters.",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "weight": {
+          "type": "integer",
+          "description": "Weight in kilograms.",
+          "minimum": 0,
+          "maximum": 700
+        },
+        "bodyType": {
+          "type": "string",
+          "description": "Somatotype (Ectomorph, Mesomorph, Endomorph).",
+          "enum": [
+            "Ectomorph",
+            "Mesomorph",
+            "Endomorph",
+            "Athletic",
+            "Stocky",
+            "Average",
+            "Other"
+          ]
+        },
+        "clothingSizes": {
+          "type": "array",
+          "description": "Clothing sizing standards.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Type of measurement (e.g., Collar, Shoe, Hat)."
+              },
+              "value": {
+                "type": "string",
+                "description": "The size value."
+              },
+              "unit": {
+                "type": "string",
+                "description": "Unit of measurement (e.g., inch, cm, EU)."
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ]
+          }
+        }
+      }
+    },
+    "markings": {
+      "type": "object",
+      "description": "Distinctive bodily marks.",
+      "additionalProperties": false,
+      "properties": {
+        "piercings": {
+          "type": "array",
+          "description": "Body piercings.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tattoos": {
+          "type": "array",
+          "description": "Ink markings on skin.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scars": {
+          "type": "array",
+          "description": "Healed wounds.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "birthmarks": {
+          "type": "array",
+          "description": "Congenital marks.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "freckles": {
+          "type": "string",
+          "description": "Description of freckle patterns."
+        },
+        "moles": {
+          "type": "array",
+          "description": "Prominent moles.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "anatomy": {
+      "type": "object",
+      "description": "Detailed anatomical breakdown.",
+      "additionalProperties": false,
+      "properties": {
+        "head": {
+          "type": "object",
+          "description": "Details of the head.",
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "type": "string",
+              "description": "Shape of the skull/face."
+            },
+            "neck": {
+              "type": "string",
+              "description": "Neck description."
+            },
+            "face": {
+              "type": "object",
+              "description": "Facial features.",
+              "additionalProperties": false,
+              "properties": {
+                "forehead": {
+                  "type": "string",
+                  "description": "Forehead description."
+                },
+                "eyebrows": {
+                  "type": "string",
+                  "description": "Eyebrow shape/thickness."
+                },
+                "eyes": {
+                  "type": "object",
+                  "description": "Ocular details.",
+                  "additionalProperties": false,
+                  "properties": {
+                    "color": {
+                      "type": "string",
+                      "description": "Iris color."
+                    },
+                    "shape": {
+                      "type": "string",
+                      "description": "Eye shape."
+                    },
+                    "correctiveLenses": {
+                      "type": "string",
+                      "description": "Usage of glasses/contacts."
+                    },
+                    "details": {
+                      "type": "string",
+                      "description": "Other eye details."
+                    }
+                  }
+                },
+                "ears": {
+                  "type": "string",
+                  "description": "Ear shape and size."
+                },
+                "nose": {
+                  "type": "string",
+                  "description": "Nose shape and size."
+                },
+                "cheeks": {
+                  "type": "string",
+                  "description": "Cheek structure."
+                },
+                "mouth": {
+                  "type": "string",
+                  "description": "Mouth shape."
+                },
+                "teeth": {
+                  "type": "string",
+                  "description": "Dental condition."
+                },
+                "jawline": {
+                  "type": "string",
+                  "description": "Jaw structure."
+                },
+                "chin": {
+                  "type": "string",
+                  "description": "Chin shape."
+                }
+              }
+            }
+          }
+        },
+        "torso": {
+          "type": "object",
+          "description": "Upper body details.",
+          "additionalProperties": false,
+          "properties": {
+            "shoulders": {
+              "type": "string",
+              "description": "Shoulder width/shape."
+            },
+            "chest": {
+              "type": "object",
+              "description": "Chest area details.",
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "General chest description."
+                },
+                "measurement": {
+                  "type": "integer",
+                  "description": "Chest circumference in cm.",
+                  "minimum": 0,
+                  "maximum": 300
+                },
+                "breasts": {
+                  "type": "object",
+                  "description": "Breast details if applicable.",
+                  "additionalProperties": false,
+                  "properties": {
+                    "cupSize": {
+                      "type": "string",
+                      "description": "Bra cup size."
+                    },
+                    "shape": {
+                      "type": "string",
+                      "description": "Breast shape."
+                    }
+                  }
+                }
+              }
+            },
+            "back": {
+              "type": "string",
+              "description": "Back structure."
+            },
+            "waist": {
+              "type": "string",
+              "description": "Waist description."
+            },
+            "abdomen": {
+              "type": "string",
+              "description": "Stomach area details."
+            },
+            "hips": {
+              "type": "string",
+              "description": "Hip shape/width."
+            },
+            "genitals": {
+              "type": "object",
+              "description": "Anatomical details of the reproductive organs.",
+              "discriminator": {
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "title": "Male Anatomy",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "Male",
+                      "description": "Anatomical categorization."
+                    },
+                    "penis": {
+                      "type": "object",
+                      "description": "Details regarding the phallus.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "length": {
+                          "type": "string",
+                          "description": "Measurement of length."
+                        },
+                        "girth": {
+                          "type": "string",
+                          "description": "Measurement of circumference."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "General visual description."
+                        },
+                        "foreskin": {
+                          "type": "string",
+                          "description": "Presence and condition of foreskin."
+                        }
+                      }
+                    },
+                    "scrotum": {
+                      "type": "object",
+                      "description": "Details regarding the scrotum and testicles.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "size": {
+                          "type": "string",
+                          "description": "General size description."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Texture and visual details."
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "title": "Female Anatomy",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "Female",
+                      "description": "Anatomical categorization."
+                    },
+                    "vulva": {
+                      "type": "object",
+                      "description": "External female genitalia.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "labia": {
+                          "type": "string",
+                          "description": "Description of labia majora and minora."
+                        },
+                        "monsPubis": {
+                          "type": "string",
+                          "description": "Description of the mons pubis area."
+                        },
+                        "clitoris": {
+                          "type": "string",
+                          "description": "Visual description."
+                        }
+                      }
+                    },
+                    "vagina": {
+                      "type": "object",
+                      "description": "Internal canal details.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "depth": {
+                          "type": "string",
+                          "description": "Approximate depth."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "General internal description."
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "title": "Intersex Anatomy",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "Intersex",
+                      "description": "Anatomical categorization."
+                    },
+                    "variation": {
+                      "type": "string",
+                      "description": "Specific intersex variation or medical classification."
+                    },
+                    "features": {
+                      "type": "string",
+                      "description": "Description of ambiguous or combined characteristics."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "buttocks": {
+              "type": "string",
+              "description": "Gluteal description."
+            }
+          }
+        },
+        "arms": {
+          "type": "object",
+          "description": "Upper limb details.",
+          "additionalProperties": false,
+          "properties": {
+            "general": {
+              "type": "string",
+              "description": "General arm description."
+            },
+            "hands": {
+              "type": "object",
+              "description": "Hand details.",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "string",
+                  "description": "Hand size."
+                },
+                "fingerLength": {
+                  "type": "string",
+                  "description": "Length of fingers."
+                },
+                "nails": {
+                  "type": "string",
+                  "description": "Fingernail condition."
+                }
+              }
+            }
+          }
+        },
+        "legs": {
+          "type": "object",
+          "description": "Lower limb details.",
+          "additionalProperties": false,
+          "properties": {
+            "general": {
+              "type": "string",
+              "description": "General leg description."
+            },
+            "thighs": {
+              "type": "string",
+              "description": "Thigh details."
+            },
+            "calves": {
+              "type": "string",
+              "description": "Calf details."
+            },
+            "feet": {
+              "type": "object",
+              "description": "Foot details.",
+              "additionalProperties": false,
+              "properties": {
+                "size": {
+                  "type": "string",
+                  "description": "Foot size."
+                },
+                "shape": {
+                  "type": "string",
+                  "description": "Foot arch/shape."
+                },
+                "toes": {
+                  "type": "string",
+                  "description": "Toe details."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "description": "Behavioral patterns.",
+      "additionalProperties": false,
+      "properties": {
+        "mannerisms": {
+          "type": "array",
+          "description": "Habitual gestures.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "speech": {
+          "type": "object",
+          "description": "Speaking style.",
+          "additionalProperties": false,
+          "properties": {
+            "voice": {
+              "type": "string",
+              "description": "Quality of voice."
+            },
+            "accent": {
+              "type": "string",
+              "description": "Regional accent."
+            },
+            "pitch": {
+              "type": "string",
+              "description": "Voice pitch."
+            },
+            "speed": {
+              "type": "string",
+              "description": "Rate of speech."
+            },
+            "impediments": {
+              "type": "array",
+              "description": "Speech impediments (e.g., stutter).",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "vocabulary": {
+              "type": "string",
+              "description": "Complexity of vocabulary used."
+            }
+          }
+        },
+        "posture": {
+          "type": "string",
+          "description": "Typical posture."
+        },
+        "gait": {
+          "type": "string",
+          "description": "Walking style."
+        },
+        "dominantHand": {
+          "type": "string",
+          "description": "Handedness.",
+          "enum": [
+            "Left",
+            "Right",
+            "Ambidextrous"
+          ]
+        },
+        "tics": {
+          "type": "array",
+          "description": "Involuntary movements.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "possessions": {
+      "type": "object",
+      "description": "Material assets.",
+      "additionalProperties": false,
+      "properties": {
+        "vehicles": {
+          "type": "array",
+          "description": "Cars, bikes, etc.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "electronics": {
+          "type": "array",
+          "description": "Gadgets owned.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "keepsakes": {
+          "type": "array",
+          "description": "Sentimental items.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "inventory": {
+          "type": "array",
+          "description": "Items currently carried.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "favorites": {
+      "type": "object",
+      "description": "Preferences and likes.",
+      "additionalProperties": false,
+      "properties": {
+        "colors": {
+          "type": "array",
+          "description": "Favorite colors.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "food": {
+          "type": "array",
+          "description": "Favorite foods.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "drinks": {
+          "type": "array",
+          "description": "Favorite beverages.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "music": {
+          "type": "array",
+          "description": "Favorite musical genres.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "entertainment": {
+          "type": "array",
+          "description": "Favorite shows/movies.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "literature": {
+          "type": "array",
+          "description": "Favorite books.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "locations": {
+          "type": "array",
+          "description": "Favorite places to visit.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "career": {
+      "type": "object",
+      "description": "Employment details.",
+      "additionalProperties": false,
+      "properties": {
+        "currentEmployer": {
+          "type": "string",
+          "description": "Current company or boss."
+        },
+        "currentTitle": {
+          "type": "string",
+          "description": "Job title."
+        },
+        "workHistory": {
+          "type": "array",
+          "description": "Past employment records. Logic: endDate must be greater than startDate.",
+          "items": {
+            "$ref": "#/$defs/jobEntry"
+          }
+        }
+      }
+    },
+    "finance": {
+      "type": "object",
+      "description": "Financial status.",
+      "additionalProperties": false,
+      "properties": {
+        "income": {
+          "$ref": "#/$defs/monetaryAmount",
+          "description": "Annual earnings."
+        },
+        "netWorth": {
+          "$ref": "#/$defs/monetaryAmount",
+          "description": "Total asset value."
+        },
+        "creditScore": {
+          "type": "integer",
+          "description": "Creditworthiness score.",
+          "minimum": 0,
+          "maximum": 850
+        },
+        "scoringModel": {
+          "type": "string",
+          "description": "The scoring model used (e.g., FICO, VantageScore, International)."
+        },
+        "debt": {
+          "$ref": "#/$defs/monetaryAmount",
+          "description": "Total liabilities."
+        }
+      }
+    },
+    "legal": {
+      "type": "object",
+      "description": "Legal status and records.",
+      "additionalProperties": false,
+      "properties": {
+        "maritalStatus": {
+          "type": "string",
+          "description": "Civil status.",
+          "enum": [
+            "Single",
+            "Married",
+            "Divorced",
+            "Widowed",
+            "Separated",
+            "Engaged",
+            "Domestic Partnership",
+            "Civil Union",
+            "Open Relationship",
+            "It's Complicated"
+          ]
+        },
+        "citizenship": {
+          "type": "array",
+          "description": "Countries of citizenship and acquisition details.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "$ref": "#/$defs/countryCode"
+              },
+              "acquisition": {
+                "type": "string",
+                "description": "Method of acquiring citizenship.",
+                "enum": [
+                  "Birth",
+                  "Naturalization"
+                ]
+              }
+            },
+            "required": [
+              "country",
+              "acquisition"
+            ]
+          }
+        },
+        "criminalRecord": {
+          "type": "array",
+          "description": "List of offenses.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "licenses": {
+          "type": "array",
+          "description": "Permits held (e.g., Driver's License).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "licenseNumber": {
+                "type": "string",
+                "description": "The unique number identifying the license."
+              },
+              "issuingAuthority": {
+                "type": "string",
+                "description": "The organization or government body that issued the license."
+              },
+              "issueDate": {
+                "type": "string",
+                "format": "date",
+                "description": "Date when the license was issued."
+              },
+              "expirationDate": {
+                "type": "string",
+                "format": "date",
+                "description": "Date when the license expires."
+              }
+            },
+            "required": [
+              "licenseNumber",
+              "issuingAuthority",
+              "issueDate"
+            ]
+          }
+        }
+      }
+    },
+    "beliefs": {
+      "type": "object",
+      "description": "Ideological and spiritual views.",
+      "additionalProperties": false,
+      "properties": {
+        "religion": {
+          "type": "string",
+          "description": "Religious affiliation."
+        },
+        "politicalAlignment": {
+          "type": "string",
+          "description": "Political views."
+        },
+        "moralAlignment": {
+          "type": "string",
+          "description": "e.g., Chaotic Good",
+          "enum": [
+            "Lawful Good",
+            "Neutral Good",
+            "Chaotic Good",
+            "Lawful Neutral",
+            "True Neutral",
+            "Chaotic Neutral",
+            "Lawful Evil",
+            "Neutral Evil",
+            "Chaotic Evil"
+          ]
+        },
+        "philosophy": {
+          "type": "string",
+          "description": "Personal life philosophy."
+        },
+        "superstitions": {
+          "type": "array",
+          "description": "Beliefs in supernatural causality.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "personality": {
+      "type": "object",
+      "description": "Psychological profile.",
+      "additionalProperties": false,
+      "properties": {
+        "archetype": {
+          "type": "string",
+          "description": "Character archetype (e.g., The Hero)."
+        },
+        "mbti": {
+          "type": "string",
+          "description": "Myers-Briggs Type Indicator.",
+          "enum": [
+            "INTJ",
+            "INTP",
+            "ENTJ",
+            "ENTP",
+            "INFJ",
+            "INFP",
+            "ENFJ",
+            "ENFP",
+            "ISTJ",
+            "ISFJ",
+            "ESTJ",
+            "ESFJ",
+            "ISTP",
+            "ISFP",
+            "ESTP",
+            "ESFP"
+          ]
+        },
+        "enneagram": {
+          "type": "string",
+          "description": "Enneagram personality type."
+        },
+        "traits": {
+          "type": "array",
+          "description": "Notable personality traits.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "description": "Personal strengths.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "weaknesses": {
+          "type": "array",
+          "description": "Personal flaws.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "motivations": {
+          "type": "array",
+          "description": "Driving forces.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fears": {
+          "type": "array",
+          "description": "Phobias or deep fears.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "habits": {
+      "type": "object",
+      "description": "Daily routines and vices.",
+      "additionalProperties": false,
+      "properties": {
+        "dailyRoutine": {
+          "type": "array",
+          "description": "Standard daily schedule.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sleepSchedule": {
+          "type": "string",
+          "description": "Typical sleeping hours."
+        },
+        "diet": {
+          "type": "string",
+          "description": "Dietary habits (e.g., Vegan)."
+        },
+        "exercise": {
+          "type": "string",
+          "description": "Physical activity routine."
+        },
+        "vices": {
+          "type": "array",
+          "description": "Unhealthy or addictive behaviors.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the vice (e.g., Smoking, Vaping)."
+              },
+              "details": {
+                "type": "string",
+                "description": "Frequency or description of the habit."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "quirks": {
+          "type": "array",
+          "description": "Unique behavioral quirks.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "sexuality": {
+      "type": "object",
+      "description": "Sexual preferences and history.",
+      "additionalProperties": false,
+      "properties": {
+        "orientation": {
+          "type": "string",
+          "description": "Sexual orientation.",
+          "enum": [
+            "Heterosexual",
+            "Homosexual",
+            "Bisexual",
+            "Pansexual",
+            "Asexual",
+            "Demisexual",
+            "Queer",
+            "Questioning",
+            "Sapiosexual",
+            "Other"
+          ]
+        },
+        "specificOrientation": {
+          "type": "string",
+          "description": "Specific orientation details if 'Other' is selected."
+        },
+        "libido": {
+          "type": "string",
+          "description": "Sex drive level."
+        },
+        "role": {
+          "type": "string",
+          "description": "Preferred role (e.g., Dominant/Submissive)."
+        },
+        "kinks": {
+          "type": "array",
+          "description": "Specific sexual interests.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "turnOns": {
+          "type": "array",
+          "description": "Arousing stimuli.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "turnOffs": {
+          "type": "array",
+          "description": "Dislikes or mood killers.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "orientation": {
+            "const": "Other"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "specificOrientation"
+        ]
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "description": "All social connections.",
+      "items": {
+        "$ref": "#/$defs/relationshipEntry"
+      }
+    },
+    "history": {
+      "type": "object",
+      "description": "Personal history.",
+      "additionalProperties": false,
+      "properties": {
+        "backstory": {
+          "type": "string",
+          "description": "Narrative of past life."
+        },
+        "majorEvents": {
+          "type": "array",
+          "description": "Significant life events.",
+          "items": {
+            "type": "object",
+            "description": "A single event.",
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "description": "When the event occurred."
+              },
+              "event": {
+                "type": "string",
+                "description": "Description of the event."
+              },
+              "impact": {
+                "type": "string",
+                "description": "Consequence or impact on the person."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "countryCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 country code.",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "monetaryAmount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "The monetary value."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency used (ISO 4217 code).",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ]
+    },
+    "address": {
+      "type": "object",
+      "description": "A standard physical address.",
+      "additionalProperties": false,
+      "properties": {
+        "street": {
+          "type": "string",
+          "description": "Street address."
+        },
+        "addressLine2": {
+          "type": "string",
+          "description": "Additional address information (e.g., Unit, Suite, Floor)."
+        },
+        "city": {
+          "type": "string",
+          "description": "Current city of residence."
+        },
+        "stateProvince": {
+          "type": "string",
+          "description": "State, province, or region."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "ZIP or postal code."
+        },
+        "country": {
+          "$ref": "#/$defs/countryCode"
+        },
+        "geo": {
+          "type": "object",
+          "description": "Geospatial coordinates.",
+          "additionalProperties": false,
+          "properties": {
+            "latitude": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          }
+        }
+      }
+    },
+    "relationshipEntry": {
+      "type": "object",
+      "description": "Standard structure for a relationship.",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Category of the relationship.",
+          "enum": [
+            "Family",
+            "Partner",
+            "Friend",
+            "Colleague",
+            "Enemy"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the relation."
+        },
+        "relation": {
+          "type": "string",
+          "description": "Nature of the bond (e.g., Sister, Boss)."
+        },
+        "closeness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of closeness (0-100)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional context."
+        }
+      },
+      "required": [
+        "name",
+        "relation",
+        "type"
+      ]
+    },
+    "skillEntry": {
+      "type": "object",
+      "description": "Details of a specific skill and proficiency level.",
+      "additionalProperties": false,
+      "required": [
+        "proficiency",
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Category of the skill.",
+          "enum": [
+            "Professional",
+            "Domestic",
+            "Artistic",
+            "Survival",
+            "Combat",
+            "Magic",
+            "Other"
+          ]
+        },
+        "proficiency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Proficiency level from 1 (Novice) to 10 (Master/Grandmaster)."
+        },
+        "yearsExperience": {
+          "type": "number",
+          "description": "Years of experience practicing this skill.",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes regarding the skill."
+        }
+      }
+    },
+    "socialMediaEntry": {
+      "type": "object",
+      "description": "A single social media account.",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "type": "string",
+          "description": "Name of the platform (e.g., Twitter, LinkedIn)."
+        },
+        "handle": {
+          "type": "string",
+          "description": "Username or handle."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Direct link to the profile."
+        }
+      },
+      "required": [
+        "platform",
+        "handle"
+      ]
+    },
+    "jobEntry": {
+      "type": "object",
+      "description": "A single past job.",
+      "additionalProperties": false,
+      "properties": {
+        "company": {
+          "type": "string",
+          "description": "Employer name."
+        },
+        "title": {
+          "type": "string",
+          "description": "Job title held."
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date employment began."
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date employment ended (optional)."
+        }
+      },
+      "required": [
+        "startDate"
+      ]
+    }
+  }
+}
