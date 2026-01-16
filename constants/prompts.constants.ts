@@ -64,8 +64,14 @@ export const ACTION_SETTINGS = [
 
 export const PROMPTS = {
   [JobType.NAME_DISCOVERY]: `
-    Analyze the image for a character name. 
-    Return JSON: { "name": "Name" }
+    Analyze the image and the provided metadata for a character name.
+    
+    HINT: The original source filename is "{{FILENAME}}". 
+    If this filename contains what looks like a character name (e.g., "Arthas_Menethil.png" or "Elena-Swift.jpg"), use it.
+    If the image itself contains a name, prioritize the image content.
+    
+    Return JSON: { "name": "Extracted Name" }
+    If no name can be found, return { "name": null }.
   `,
 
   [JobType.PERSONAL]: `

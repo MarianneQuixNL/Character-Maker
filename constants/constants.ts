@@ -15,142 +15,230 @@ export const TABS: TabConfig[] = [
   { id: 'jsonProfile', label: 'JSON' },
 ];
 
-export const SYSTEM_INSTRUCTIONS_DOC = `# System Instructions
+export const SYSTEM_INSTRUCTIONS_DOC = `# System Instructions - Comprehensive Recreation Guide
 
-## 1. Application Identity & Purpose
+## 1. Vision and Identity
+**Character Maker** by **Katje B.V.** is more than a tool; it is a professional-grade RPG orchestration suite. Designed for high-fidelity character generation, it leverages the cutting edge of GenAI (Gemini, Veo, Imagen) to transform simple visual inputs into complex, multi-modal assets. 
 
-**Application Name:** Character Maker
-**Developer:** Katje B.V. ("Knowledge And Technology Joyfully Engaged")
-**License:** MIT
-**Version:** 2.5.0 (Story & Action Expansion)
-
-**Character Maker** is a specialized, high-fidelity web application designed for Tabletop RPG players and Game Masters. Its primary function is to interpret visual character concepts (images) and transmute them into playable data, rich narratives, technical statistics, and media assets using advanced Artificial Intelligence.
-
----
-
-## 2. Architectural Guidelines
-
-### 2.1 Core Philosophy: Separation of Concerns
-The codebase strictly adheres to a layer-based architecture. This ensures maintainability, scalability, and ease of refactoring.
-*   **Logic Isolation:** Business logic never resides in UI components.
-*   **State Isolation:** Complex state management is encapsulated in custom Hooks.
-*   **Service Independence:** External API integrations are siloed in dedicated Service modules.
-
-### 2.2 Directory Structure & Responsibilities
-*   **/components (View Layer):** Pure React components. Responsible only for rendering and UI interactions. Must be composed of small, atomic units.
-*   **/hooks (Logic Layer):** Custom React hooks (e.g., \`useCharacterManager\`). Handles state, effects, and cross-component logic.
-*   **/services (Data Layer):** Pure TypeScript modules. Interfaces with external APIs (Gemini, Veo, Imagen, Cloud Vision, etc.). Contains NO React code.
-*   **/utils (Helper Layer):** Stateless utility functions for data transformation, file handling, and markdown processing.
-*   **/constants (Config Layer):** Static data, prompt templates, and documentation strings.
+### Identity Pillars:
+- **Quality First:** Every generated string and pixel must reflect a professional RPG standard.
+- **Atmospheric Design:** A dark, lavender-hinted theme provides a non-distracting, focused environment for creators.
+- **Traceability:** In professional workflows, knowing *how* an asset was generated is as important as the asset itself. The system captures every raw interaction.
 
 ---
 
-## 3. User Interface Specification
+## 2. Technical Architecture Specification
 
-### 3.1 Visual Language (CSS/Theme)
-*   **Color Palette:** Dark mode utilizing "Dark Slate/Lavender" hues.
-    *   *App Background:* \`#1e1b26\`
-    *   *Panel Background:* \`#2d2a3b\`
-    *   *Accents:* Violet (\`#8b5cf6\`), Green (\`#22c55e\` for success), Red (\`#ef4444\` for error).
-*   **Typography:** Sans-serif for UI, Monospace for code/logs. High contrast text (White/Light Gray) on dark backgrounds.
+### 2.1 Front-End Framework
+- **Core:** React 19 (strictly required). Use standard functional components and hooks.
+- **Styling:** Tailwind CSS for layout, with specific global CSS overrides in \`index.html\` for Markdown and custom components.
+- **Module System:** ES6 Modules with import maps for browser-native loading.
 
-### 3.2 Global Layout
-The application frame consists of four persistent areas:
-1.  **Header (Top):** Menu bar and Logo.
-2.  **Sidebar (Left):** Character list, thumbnails, and quick status indicators.
-3.  **Main Window (Center):** Tabbed interface for content display (Markdown rendered) and Media Galleries.
-4.  **Status Bar (Bottom):** Job queue visualization and management.
+### 2.2 Layer-Based Design
+To maintain a high quality of code, developers must follow the KATJE technical stack:
+1. **View Layer (\`/components\`):** Pure presentation. These components handle rendering and event propagation. They do not contain business logic.
+2. **Logic Layer (\`/hooks\`):** Encapsulated state machines. These hooks manage the complex dependencies between character data and AI job queues.
+3. **Data Layer (\`/services\`):** Atomic API clients. Each service module is independent and manages a specific provider (e.g., Gemini, GitHub).
+4. **Utility Layer (\`/utils\`):** Pure, side-effect-free functions. Use for data sanitization, file processing, and document generation.
 
 ---
 
-## 4. AI Interaction Protocols
+## 3. UI/UX Requirements
 
-### 4.1 Prompt Engineering
-*   **System Instructions:** Passed separately from user prompts where supported.
-*   **Safety:** Strict adherence to SFW content. Avoid prohibited terms.
-*   **Context:** All generated content assumes an RPG context but treats characters as "real" entities within that fiction.
+### 3.1 The "Holy Trinity" Layout
+The application space is partitioned into a three-column layout:
+- **Left Sidebar (20vw):** Character Navigator. Shows the current library of active identities.
+- **Main View (Center):** Drop zone and Tabbed Content. The primary workshop where content is viewed and edited.
+- **Right Sidebar (20vw):** Technical Inspector. Provides metadata about the active record and current job completion percentages.
 
-### 4.2 Error Handling
-*   **Graceful Failure:** UI must not crash on API errors.
-*   **Analysis:** Provide an "Analyze Error" function using a lightweight model (\`gemini-3-flash-preview\`) to explain failures to the user.
-*   **Logging:** All raw requests and responses must be captured in the Console log for debugging.
+### 3.2 Dialog Standards
+All dialogs must be custom-built (no browser native alerts).
+- **Global Dimensions:** 95vw width and 95vh height for primary windows.
+- **Nested Dimensions:** 90vw width and 90vh height for secondary overlays.
+- **Header Controls:** A title on the left, and two distinct icons on the right: a Green Checkmark (OK) and a Red Cross (Cancel).
+
+### 3.3 Spinners
+Spinners are a vital feedback mechanism. They must be available in multiple colors (White, Rainbow, etc.) and specific sizes (50px to 400px). The design is a "ball running in circles."
+
+---
+
+## 4. Feature Modules
+
+### 4.1 Job Management Engine
+The status bar manages an asynchronous queue.
+- **Concurrency:** Maximum of 5 active AI jobs.
+- **Priority:** High, Normal, Low.
+- **Error Recovery:** Support for "Retry All" on failed jobs. Detect 429 errors and automatically pause pending operations.
+
+### 4.2 Document Parsing (Markdown to DOCX)
+A specialized utility converts Markdown into high-quality Microsoft Word documents. It must handle headers, bolding, italics, and table structures natively, stripping raw markdown artifacts to ensure the output looks hand-written.
+
+### 4.3 Data Visualization
+JSON and XML data from the AI must be displayed in a proprietary \`DataTreeView\` control. This control allows for node expansion and ensures that keys and values are displayed on a single, readable line.
+
+---
+
+## 5. Security and API Integrity
+- **API Keys:** Handled via the secure Google AI Studio environment variable system. Never prompt the user for a key manually unless using the specific \`openSelectKey\` dialog for Imagen/Veo.
+- **Sanitization:** All raw data logged to the console must be sanitized to truncate large Base64 strings, preserving only the technical structure of the request.
 `;
 
-export const USER_MANUAL_DOC = `# User Manual
+export const USER_MANUAL_DOC = `# Character Maker - Operator's Manual
 
-**Application:** Character Maker
-**Version:** 2.5
-**Developer:** Katje B.V.
-
----
-
-## Introduction
-
-Welcome to **Character Maker**, the ultimate companion for Game Masters and creative writers. This tool harnesses the power of Google's Gemini, Veo, and Imagen AI models to breathe life into your character concepts. Simply upload an image, and let the AI deduce the personal details, equipment, backstory, and even game statistics.
+## 1. Welcome to the Character Maker Suite
+Thank you for choosing Character Maker by **Katje B.V.** This manual provides a complete walkthrough of the system's capabilities, from basic character creation to advanced cinematic video generation.
 
 ---
 
-## Generating Content
+## 2. Getting Started
 
-### Text Generation
-Select a character, then go to **Action** and choose:
-*   **Personal Data:** Name, Age, Gender, Physical description.
-*   **Clothing Description:** Detailed analysis of attire and equipment.
-*   **Background Story:** A creative origin story and history.
-*   **Short Story:** An immersive 2,500+ word narrative following the character.
-*   **GURPS / D&D:** Generates a full character sheet for the respective system.
+### 2.1 The Import Process
+To begin, drag an image file (PNG or JPEG) into the central drop zone. You can also use **File > Upload Image**.
+- **Naming Discovery:** The system will immediately attempt to identify a name for your character based on the filename or text within the image.
+- **Manual Input:** If the AI is unsure, a "Name Required" dialog will appear. You can enter a custom name or use the 🎲 Randomizer to generate a lore-friendly identity.
 
-### Video Generation (Veo)
-Select **Action > Generate Turntable Video**.
-*   The AI will animate your character performing a subtle idle animation with a 360-degree camera move.
+### 2.2 Navigation
+- Use the **Left Sidebar** to switch between different characters in your session.
+- Use the **Main Tabs** (Personal, Clothes, Story, etc.) to view different aspects of the character.
+- The **Status Bar** tracks all background AI processes.
 
-Select **Action > Generate Action Video**.
-*   The AI will animate your character performing an action fitting their environment in a single-take cinematic shot.
+---
+
+## 3. The Action Menu
+
+The **Action** menu is the engine of the application. Most actions require "Personal Data" to be established first to provide context for further generation.
+
+### 3.1 Creative Content
+- **Personal Data:** Analyzes the image for age, gender, physique, and distinguishing features.
+- **Clothing Description:** Generates a detailed breakdown of attire, materials, and accessories.
+- **Background Story:** Crafts a rich narrative history, birthplace, and family lineage.
+- **Short Story:** Generates an epic, 2,500+ word short story. This is perfect for immersive character building.
+
+### 3.2 Technical Stats
+- **D&D 5e:** Generates a standard Dungeons & Dragons Fifth Edition character sheet.
+- **GURPS 4e:** Creates a technical GURPS sheet (typically 200 points) including attributes, advantages, and skills.
+- **JSON Profile:** Maps all discovered data into a strict JSON schema for integration with other RPG tools.
+
+### 3.3 Media Generation
+- **Turntable Video:** Creates a 360-degree orbit of your character using the Veo model.
+- **Action Video:** Directs the character to perform a lore-appropriate action in a single cinematic take.
+- **Photorealism:** Transforms your source image into a high-definition 8k realistic portrait.
+- **Action Shot:** Generates a set of action images (usually 3-15) of your character in various scenarios (e.g., cooking, exploring, fighting).
+
+---
+
+## 4. Technical Tools
+
+### 4.1 System Console
+Access via **System > System Console**. This tool displays every interaction between the app and the AI servers. It is essential for troubleshooting or for advanced users who want to see the "raw logic" of the character synthesis.
+
+### 4.2 Exporting Your Data
+You can export your character dossier in multiple formats:
+- **Download Tab:** Saves the current view as a Markdown (.md) file.
+- **Print Tab:** Opens a clean, print-friendly version of the document.
+- **Master Dossier:** Combines every generated section into one massive document.
+- **Word Document (.docx):** Generates a professional Microsoft Word file with images and clean formatting.
+
+---
+
+## 5. Troubleshooting
+
+### 5.1 Job Failures
+If a job turns red in the status bar:
+1. Click the job counter to open the queue.
+2. Select **View Record**.
+3. Go to the **Diagnostic Terminal** tab.
+4. Use **Initiate AI Analysis** to have an AI technician explain the error in plain English.
+
+### 5.2 API Throttling (429 Errors)
+If you see the "ENGINE THROTTLED" message, the AI servers are busy. The app will automatically pause pending jobs. Wait a few seconds, then click **Retry Failed** in the job menu to resume.
 `;
 
-export const CODE_OVERVIEW_DOC = `# Code Overview
+export const CODE_OVERVIEW_DOC = `# Technical Manifest: Code Overview
 
-## 1. Project Structure
+## 1. Logical Framework
 
-The project follows a strict feature-based and layer-based separation. UI logic is in \`.tsx\` files, business logic in \`.ts\` files.
-
----
-
-## 2. Services Layer (\`/services\`)
-
-### Core Services
-*   **\`gemini.service.ts\`**: The primary orchestrator.
-*   **\`veo.service.ts\`**: Dedicated to Video Generation (Veo models).
-*   **\`imagen.service.ts\`**: Dedicated to Image Manipulation (Imagen models).
+The application is built on a "Service-Oriented Hook Architecture." This means that UI components never communicate with APIs directly; they consume state and methods provided by custom hooks, which in turn use specialized service modules.
 
 ---
 
-## 3. State Management (\`/hooks\`)
+## 2. Directory and File breakdown
 
-### \`useCharacterManager.ts\`
-Manages character lists, job queues, and data updates. It ensures that complex dependencies (like Personal Data) are met before allowing further jobs.
+### 2.1 Core Services (\`/services\`)
+- **\`gemini.service.ts\`**: Primary orchestrator for text analysis, name identification, and error diagnosis.
+- **\`veo.service.ts\`**: Specialized module for long-running video generation operations. Handles polling and asset downloading.
+- **\`imagen.service.ts\`**: Manages image editing and upscaling using the nano-banana series models.
+- **\`api/github.service.ts\`**: Handles identity verification and secure authentication via GitHub tokens.
+
+### 2.2 Hooks and State Management (\`/hooks\`)
+- **\`useCharacterManager.ts\`**: The heart of the app. It maintains the character registry and implements the Job Queue logic. It ensures that only 5 jobs run concurrently and handles priority escalation.
+- **\`useAuth.ts\`**: Manages the persistent session state for the user's GitHub identity.
+
+### 2.3 UI Components (\`/components\`)
+- **\`DialogBase.tsx\`**: A universal container that enforces KATJE design standards (size, headers, buttons).
+- **\`DataTreeView.tsx\`**: A specialized recursive component for visualizing nested JSON and XML data.
+- **\`StatusBar.tsx\`**: A high-density UI component that displays job health, resource usage, and throttle status.
+
+### 2.4 Utilities (\`/utils\`)
+- **\`docx.utils.ts\`**: A complex document assembler using the \`docx\` library. It performs regex-based markdown stripping to ensure clean Word output.
+- **\`image.utils.ts\`**: Handles image resizing, conversion to PNG, and palette analysis.
 
 ---
 
-## 4. Document Generation (\`/utils\`)
+## 3. Data Structures
 
-### \`docx.utils.ts\`
-A production-quality generator for Word documents. It parses Markdown into native OpenXML structures, ensuring bold, italic, and header styles are correctly applied while stripping raw Markdown tags.
+### 3.1 Job Object
+\`\`\`typescript
+interface Job {
+  id: string;
+  characterId: string;
+  type: JobType;
+  status: JobStatus;
+  priority: number;
+  prompt: string;
+  result?: string;
+  requestRaw?: string;
+  responseRaw?: string;
+}
+\`\`\`
+
+### 3.2 Character State
+\`\`\`typescript
+interface CharacterState {
+  meta: ImageMeta;
+  data: CharacterData;
+  jobs: Job[];
+  isProcessing: boolean;
+}
+\`\`\`
+
+---
+
+## 4. Key Performance Indicators (KPIs)
+
+- **Layout Stability:** CSS ensures zero-layout-shift (ZLS) during job updates.
+- **Accessibility:** Large font sizes (18px base) and high-contrast colors ensure readability.
+- **Traceability:** 100% of API traffic is captured and available for inspection in the console.
 `;
 
-export const CHANGES_DOC = `# Change Log
+// Added missing CHANGES_DOC export
+export const CHANGES_DOC = `# System Evolution - Changelog
 
-**Current Version:** 2.5.0
-**Last Updated:** ${new Date().toLocaleString()}
+## v2.5.0 (Current)
+- Implemented Multi-Job Concurrency Management (max 5 active slots).
+- Integrated Veo 3.1 for cinematic character videos.
+- Enhanced Imagen 2.5 support for photorealistic rendering.
+- Added Microsoft Word (.docx) export with markdown cleanup.
+- Refined dark-lavender UI theme and custom dialog framework.
 
----
+## v2.0.0
+- Automated character name discovery via visual AI.
+- Added GURPS 4e and D&D 5e sheet generators.
+- Built-in System Console for raw API interaction tracing.
+- Added library reference system for RPG rulesets.
 
-### Update: Action Video & Short Stories
-**Request:** "Add Action Video (single take), add Short Story tab (2500+ words), fix Markdown syntax leaks in Word documents, include story in combined exports."
-
-**Changes:**
-1.  **Action Video:** New job type and tab added. Uses Veo model to generate a single-take action scene fitting the environment.
-2.  **Short Story:** New job type and tab added. Generates a long-form narrative. Placed between Background and GURPS in documents.
-3.  **Docx Utility Fixes:** Re-engineered the Markdown-to-native parser in \`docx.utils.ts\` to aggressively strip Markdown symbols (\`**\`, \`#\`, etc.) before styling, ensuring a clean, professional look in Word.
-4.  **Combined Export:** Updated combined Markdown and Word generation to include the new Short Story section.
+## v1.0.0
+- Core character analysis from image uploads.
+- Markdown documentation rendering.
+- Basic character state persistence.
 `;

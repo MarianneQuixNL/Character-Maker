@@ -88,19 +88,39 @@ export const useCharacterManager = () => {
             updateLogEntry(logId, res.responseRaw || 'No response');
             setCharacters(prev => prev.map(c => {
                 if (c.meta.id !== charId) return c;
-                if (res.name) {
+                
+                // Prioritize AI result
+                const aiDetectedName = res.name || null;
+
+                if (aiDetectedName) {
                     return {
                         ...c,
-                        meta: { ...c.meta, name: res.name, isNamePending: false },
+                        meta: { ...c.meta, name: aiDetectedName, isNamePending: false },
                         jobs: c.jobs.filter(j => j.id !== job.id),
                         isProcessing: c.jobs.length > 1
                     };
                 } else {
+                    // AI failed. Check if filename looks like a real name using existing util
+                    const { full: filenameGuess } = extractNameFromData(c.data, c.meta.name);
+                    
+                    // Heuristic: If it doesn't look like a generic machine-generated filename, trust it.
+                    const isGeneric = /^(image|photo|img|picture|unnamed|character|dsc|screenshot|scan)/i.test(filenameGuess);
+                    
+                    if (!isGeneric && filenameGuess.length > 2) {
+                         return {
+                            ...c,
+                            meta: { ...c.meta, name: filenameGuess, isNamePending: false },
+                            jobs: c.jobs.filter(j => j.id !== job.id),
+                            isProcessing: c.jobs.length > 1
+                        };
+                    }
+
+                    // Truly anonymous: trigger manual dialog
                     setMissingNameIds(prevM => prevM.includes(charId) ? prevM : [...prevM, charId]);
                     return {
                         ...c,
                         meta: { ...c.meta, isNamePending: true },
-                        jobs: c.jobs.map(j => j.id === job.id ? { ...j, status: JobStatus.ERROR, error: "AI could not determine name." } : j),
+                        jobs: c.jobs.map(j => j.id === job.id ? { ...j, status: JobStatus.ERROR, error: "AI could not verify name from image; source filename appears generic." } : j),
                         isProcessing: false
                     };
                 }
